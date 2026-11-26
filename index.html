@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SwipeFit — Swipeable Workout Builder &amp; 8–12 Hypertrophy Tracker</title>
+  <meta name="description" content="Build custom workouts for Gym, Home (including Single Kettlebell), or Calisthenics Park. Swipe through 1,500+ exercises with public-domain animations and an 8–12 hypertrophy weight advisor." />
+  <meta name="theme-color" content="#0b101b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SwipeFit" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="SwipeFit — Swipeable Workout Builder" />
+  <meta property="og:description" content="Tinder-style exercise deck with 1,500+ public-domain exercises, Single-Kettlebell Home mode, Forearms training, and an 8–12 rep weight advisor." />
+  <meta property="og:type" content="website" />
+
+  <!-- Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b101b'/%3E%3Crect x='4' y='4' width='56' height='56' rx='13' fill='none' stroke='%2310b981' stroke-width='3'/%3E%3Cpath d='M16 32h32M22 22v20M42 22v20M16 26v12M48 26v12' stroke='%2310b981' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand" id="brandHomeBtn" role="button" tabindex="0" title="Back to Setup">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <path d="M4 12h16M7 7v10M17 7v10M4 9v6M20 9v6" />
+          </svg>
+        </span>
+        <div>
+          <span class="brand-name">SwipeFit</span>
+          <span class="brand-sub" id="dbStatusBadge">Loading library…</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="pill-btn" id="unitToggleBtn" title="Switch kg / lbs">kg</button>
+        <button class="icon-btn" id="openBrowseBtn" title="Browse &amp; Search Exercises" aria-label="Browse Exercises">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="openHistoryBtn" title="Workout History" aria-label="Workout History">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 8v5l3 2" />
+            <circle cx="12" cy="12" r="9" />
+          </svg>
+        </button>
+        <a class="kofi-chip" href="https://ko-fi.com/zeronoss" target="_blank" rel="noopener noreferrer" title="Support SwipeFit on Ko-fi">
+          <span aria-hidden="true">☕</span>
+          <span class="kofi-label">Ko-fi</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- SCREEN 1: SETUP -->
+    <main id="setupScreen" class="screen active">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>1. Training Environment</h2>
+          <span class="badge-soft" id="envSummaryBadge">Home · 1 KB</span>
+        </div>
+        <div class="location-grid" id="locationGrid"></div>
+
+        <!-- Home Equipment Sub-Panel -->
+        <div id="homeEquipPanel" class="sub-panel">
+          <div class="sub-head">
+            <span>Home Equipment</span>
+            <span class="mini-tag">1-KB Ready</span>
+          </div>
+          <div class="chip-wrap" id="homeEquipChips"></div>
+
+          <div class="kb-weight-row" id="kbWeightRow">
+            <div class="kb-weight-info">
+              <strong>My Kettlebell Weight</strong>
+              <small>Auto-fills logger &amp; enables Fixed Single-KB progression</small>
+            </div>
+            <div class="stepper">
+              <button type="button" class="step-btn" id="kbMinusBtn" aria-label="Decrease kettlebell weight">−</button>
+              <input type="number" id="kbWeightInput" min="2" max="150" step="2" value="16" aria-label="Kettlebell weight" />
+              <span class="stepper-unit" id="kbUnitLabel">kg</span>
+              <button type="button" class="step-btn" id="kbPlusBtn" aria-label="Increase kettlebell weight">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>2. Target Muscles (11)</h2>
+          <div class="inline-actions">
+            <button type="button" class="text-btn" id="selectAllMusclesBtn">All</button>
+            <button type="button" class="text-btn" id="clearMusclesBtn">Clear</button>
+          </div>
+        </div>
+
+        <div class="preset-wrap" id="presetWrap"></div>
+        <div class="muscle-grid" id="muscleGrid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>3. Difficulty</h2>
+          <span class="badge-soft" id="matchCountBadge">0 matches</span>
+        </div>
+        <div class="chip-wrap" id="difficultyWrap"></div>
+      </section>
+
+      <div class="cta-bar">
+        <button type="button" class="primary-btn" id="startWorkoutBtn">
+          <span>Start Swipe Workout</span>
+          <span class="cta-count" id="startCountLabel">0 exercises</span>
+        </button>
+      </div>
+
+      <!-- Ko-fi Support Card -->
+      <div class="kofi-banner">
+        <div>
+          <strong>Enjoying SwipeFit?</strong>
+          <p>100% free, no ads, no account needed. Fuel future updates with a coffee.</p>
+        </div>
+        <a class="kofi-btn" href="https://ko-fi.com/zeronoss" target="_blank" rel="noopener noreferrer">
+          ☕ Support on Ko-fi
+        </a>
+      </div>
+    </main>
+
+    <!-- SCREEN 2: WORKOUT (SWIPE DECK + LOGGER) -->
+    <main id="workoutScreen" class="screen">
+      <!-- Live Session Header -->
+      <div class="session-bar">
+        <div class="session-stats">
+          <div class="stat-pill">
+            <span class="stat-lbl">Time</span>
+            <strong id="sessionTimer">00:00</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-lbl">Sets</span>
+            <strong id="sessionSets">0</strong>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-lbl">Volume</span>
+            <strong id="sessionVolume">0 kg</strong>
+          </div>
+        </div>
+        <div class="session-actions">
+          <button type="button" class="ghost-btn" id="workoutBrowseBtn">Search</button>
+          <button type="button" class="danger-btn" id="finishWorkoutBtn">Finish</button>
+        </div>
+      </div>
+
+      <!-- Active Rest Timer Banner -->
+      <div id="restTimerBar" class="rest-bar hidden">
+        <div class="rest-top">
+          <div class="rest-left">
+            <span class="rest-dot"></span>
+            <span>Rest Timer</span>
+            <strong id="restCountdown">01:30</strong>
+          </div>
+          <div class="rest-controls">
+            <button type="button" class="mini-btn" id="restAddBtn">+15s</button>
+            <button type="button" class="mini-btn" id="restSoundBtn" title="Toggle Chime">🔔</button>
+            <button type="button" class="mini-btn" id="restSkipBtn">Skip</button>
+          </div>
+        </div>
+        <div class="rest-progress-track">
+          <div class="rest-progress-fill" id="restProgressFill"></div>
+        </div>
+      </div>
+
+      <!-- MODE A: TINDER SWIPE DECK -->
+      <section id="swipeView" class="swipe-view">
+        <div class="deck-meta">
+          <span id="deckCounter">1 / 20</span>
+          <span class="deck-hint">Swipe Left to Skip · Right to Do It</span>
+        </div>
+
+        <div class="deck-stage" id="deckStage">
+          <!-- Cards rendered dynamically -->
+        </div>
+
+        <div class="swipe-controls">
+          <button type="button" class="round-btn undo" id="undoSwipeBtn" title="Undo Last Swipe (Z)" aria-label="Undo">
+            ↺
+          </button>
+          <button type="button" class="round-btn skip" id="skipBtn" title="Skip Exercise (Left Arrow)" aria-label="Skip">
+            ✕
+          </button>
+          <button type="button" class="round-btn info" id="toggleStepsBtn" title="Toggle Form Steps" aria-label="Form Steps">
+            i
+          </button>
+          <button type="button" class="round-btn accept" id="acceptBtn" title="Do This Exercise (Right Arrow)" aria-label="Do It">
+            ✓
+          </button>
+        </div>
+      </section>
+
+      <!-- MODE B: ACTIVE EXERCISE LOGGER -->
+      <section id="loggerView" class="logger-view hidden">
+        <div class="logger-header">
+          <button type="button" class="ghost-btn" id="backToDeckBtn">← Back to Deck</button>
+          <span class="badge-soft" id="loggerEquipBadge">Kettlebell</span>
+        </div>
+
+        <div class="logger-title-row">
+          <h2 id="loggerExName">Exercise Name</h2>
+          <p id="loggerExMeta" class="muted-text"></p>
+        </div>
+
+        <!-- Compact 2-frame Animation Player -->
+        <div class="anim-box compact" id="loggerAnimBox"></div>
+
+        <!-- Expandable Form Steps -->
+        <details class="steps-drawer" id="loggerStepsDrawer">
+          <summary>Form Cues &amp; Instructions</summary>
+          <ol id="loggerStepsList"></ol>
+        </details>
+
+        <!-- 8–12 Hypertrophy Advisor Card -->
+        <div class="advisor-card" id="advisorCard">
+          <div class="advisor-head">
+            <span class="advisor-pill" id="advisorModeBadge">8–12 Hypertrophy Advisor</span>
+            <span class="advisor-rec" id="advisorNextWeight">Target: 8–12 reps</span>
+          </div>
+          <p id="advisorMessage">Log Set 1 to get your automatic next-set weight recommendation.</p>
+        </div>
+
+        <!-- Set Input Form -->
+        <form id="logSetForm" class="set-form">
+          <div class="input-group">
+            <label for="setWeightInput">Weight (<span class="unit-txt">kg</span>) · 0 = BW</label>
+            <div class="stepper compact">
+              <button type="button" class="step-btn" data-target="setWeightInput" data-delta="-2.5">−</button>
+              <input type="number" id="setWeightInput" min="0" max="500" step="0.5" value="16" required />
+              <button type="button" class="step-btn" data-target="setWeightInput" data-delta="2.5">+</button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="setRepsInput">Reps Completed</label>
+            <div class="stepper compact">
+              <button type="button" class="step-btn" data-target="setRepsInput" data-delta="-1">−</button>
+              <input type="number" id="setRepsInput" min="1" max="100" step="1" value="10" required />
+              <button type="button" class="step-btn" data-target="setRepsInput" data-delta="1">+</button>
+            </div>
+          </div>
+
+          <button type="submit" class="primary-btn full">Log Set &amp; Calculate Next Weight</button>
+        </form>
+
+        <!-- Quick Rest Presets -->
+        <div class="rest-presets">
+          <span>Quick Rest:</span>
+          <button type="button" class="chip-btn" data-rest="60">60s</button>
+          <button type="button" class="chip-btn" data-rest="90">90s</button>
+          <button type="button" class="chip-btn" data-rest="120">120s</button>
+        </div>
+
+        <!-- Logged Sets Table -->
+        <div class="logged-sets-wrap">
+          <div class="panel-head">
+            <h3>Completed Sets</h3>
+            <span class="muted-text" id="loggedSetsCount">0 sets</span>
+          </div>
+          <div id="loggedSetsList" class="sets-list"></div>
+        </div>
+
+        <button type="button" class="secondary-btn full" id="doneExerciseBtn">
+          Done With Exercise → Next Card
+        </button>
+      </section>
+    </main>
+
+    <!-- SCREEN 3: SUMMARY -->
+    <main id="summaryScreen" class="screen">
+      <section class="panel summary-hero">
+        <span class="badge-soft">Workout Complete</span>
+        <h2>Great Session!</h2>
+        <div class="summary-grid" id="summaryStatsGrid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Exercises Completed</h2>
+        </div>
+        <div id="summaryExercisesList" class="summary-list"></div>
+      </section>
+
+      <div class="kofi-banner">
+        <div>
+          <strong>Crushed your workout?</strong>
+          <p>Support ongoing updates and new features on Ko-fi.</p>
+        </div>
+        <a class="kofi-btn" href="https://ko-fi.com/zeronoss" target="_blank" rel="noopener noreferrer">
+          ☕ Buy me a Coffee
+        </a>
+      </div>
+
+      <button type="button" class="primary-btn full" id="newWorkoutBtn">Start New Workout</button>
+    </main>
+
+    <!-- MODAL: BROWSE LIBRARY -->
+    <div id="browseModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="browseTitle">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="browseTitle">Browse Exercise Library</h2>
+          <button type="button" class="icon-btn" id="closeBrowseBtn" aria-label="Close">✕</button>
+        </div>
+        <div class="browse-filters">
+          <input type="search" id="browseSearchInput" placeholder="Search 1,500+ exercises (e.g. goblet, wrist, pullup)…" />
+          <select id="browseMuscleSelect" aria-label="Filter by muscle">
+            <option value="all">All Muscles</option>
+          </select>
+        </div>
+        <p class="muted-text" id="browseCountText"></p>
+        <div id="browseResultsList" class="browse-list"></div>
+      </div>
+    </div>
+
+    <!-- MODAL: HISTORY -->
+    <div id="historyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="historyTitle">Workout History</h2>
+          <button type="button" class="icon-btn" id="closeHistoryBtn" aria-label="Close">✕</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

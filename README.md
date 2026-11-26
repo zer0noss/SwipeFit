@@ -32,13 +32,11 @@ swipefit/
 No build tools, Node.js, or package installs are required:  
 1. Download or clone the folder containing `index.html`, `styles.css`, and `app.js`.  
 2. Open `index.html` directly in your browser — or run a local static server:  
-3.   
+3.
 ```  
 python3 -m http.server 8000  
-   
 ```  
-4.   
- Then visit `http://localhost:8000`.  
+4. Then visit `http://localhost:8000`.  
   
 ---  
 **Credits & Support**  
